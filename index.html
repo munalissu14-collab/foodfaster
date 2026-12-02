@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Msosi Chap – Restaurant &amp; Food Delivery in Dar es Salaam</title>
+    <meta
+      name="description"
+      content="Pilau, biryani, nyama choma and fresh juice. Order online for delivery or pickup in Dar es Salaam, pay with M-Pesa, Airtel Money, Mixx by Yas or HaloPesa."
+    >
+    <meta property="og:title" content="Msosi Chap – Delicious food, made fresh">
+    <meta property="og:type" content="restaurant">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&amp;family=Jost:wght@400;500;600&amp;display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="styles.css">
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Restaurant",
+        "name": "Msosi Chap",
+        "servesCuisine": ["Swahili", "Tanzanian", "Grill"],
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Dar es Salaam",
+          "addressCountry": "TZ"
+        },
+        "priceRange": "TZS 3,000–25,000",
+        "hasMenu": "#menu"
+      }
+    </script>
+  </head>
+
+  <body>
+    <header>
+      <div class="nav">
+        <a class="logo" href="#top" id="brand">MSOSI CHAP</a>
+
+        <nav class="links" aria-label="Main navigation">
+          <a href="#menu" data-t="menu">Menu</a>
+          <a href="#book" data-t="book">Reservations</a>
+          <a href="#book" data-t="cat">Catering</a>
+          <a href="#track" data-t="track">Track order</a>
+          <a href="#visit" data-t="visit">Visit us</a>
+        </nav>
+
+        <button class="ic" id="lang" type="button" aria-label="Language">SW</button>
+        <button class="ic" id="cartBtn" type="button" aria-label="Cart">
+          🛒<span id="cc">0</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="dbar">
+      <div>
+        <span aria-hidden="true">📍</span>
+        <select id="area" aria-label="Delivery area"></select>
+        <small id="afee"></small>
+      </div>
+    </div>
+
+    <main id="top">
+      <div class="heroBg">
+        <div class="hero">
+          <div>
+            <h1 data-t="h1">Delicious food, made fresh. Delivered to you.</h1>
+            <p data-t="hp">
+              Pilau, biryani, nyama choma and cold fresh juice from our kitchen in Dar es Salaam.
+              Order online and pay with mobile money.
+            </p>
+            <div class="cta">
+              <a class="btn" href="#menu" data-t="order">Order now</a>
+              <a class="btn o" href="#menu" data-t="viewm">View menu</a>
+              <a class="btn o" href="#book" data-t="bookt">Book a table</a>
+              <a class="btn wa" id="waTop" target="_blank" rel="noopener" data-t="wa">
+                WhatsApp us
+              </a>
+            </div>
+          </div>
+          <img
+            class="bowl"
+            id="heroImg"
+            alt="Grilled chicken rice bowl with fresh tomatoes"
+          >
+        </div>
+      </div>
+
+      <section id="pops" class="popular-section">
+        <div class="row">
+          <h2 class="section-title">Popular picks</h2>
+          <a href="#menu">View all</a>
+        </div>
+        <div class="pop" id="pop"></div>
+      </section>
+
+      <section id="menu">
+        <h2 data-t="menuh">Our menu</h2>
+        <p class="sub" data-t="menusub">
+          Pick your favourites. Prices are in Tanzanian shillings.
+        </p>
+        <div class="chips" id="chips"></div>
+        <div class="tools">
+          <input
+            id="q"
+            type="search"
+            placeholder="Search dishes… (pilau, juice)"
+            aria-label="Search"
+          >
+          <select id="sort" aria-label="Sort">
+            <option value="pop">Most popular</option>
+            <option value="lo">Price: low to high</option>
+            <option value="hi">Price: high to low</option>
+          </select>
+          <select id="pf" aria-label="Price">
+            <option value="0">Any price</option>
+            <option value="8000">Up to TZS 8,000</option>
+            <option value="15000">Up to TZS 15,000</option>
+          </select>
+        </div>
+        <div class="grid" id="grid"></div>
+      </section>
+
+      <section class="rewards-section">
+        <div class="rw">
+          <span class="rewards-icon" aria-hidden="true">⭐</span>
+          <div>
+            <h3>Msosi Chap Rewards</h3>
+            <p>
+              Earn 1 point for every TZS 1,000 you spend. Redeem for drinks, meals and free delivery.
+            </p>
+          </div>
+          <a class="btn" id="waJoin" target="_blank" rel="noopener">Join now</a>
+        </div>
+      </section>
+
+      <div class="band">
+        <section class="in">
+          <h2 data-t="why">Why choose us</h2>
+          <p class="sub">&nbsp;</p>
+          <div class="three">
+            <div class="box">
+              <h3>Delivery by boda-boda</h3>
+              <p>
+                Fees set by zone, with a clear estimate before you pay. Pickup and dine-in are always free.
+              </p>
+            </div>
+            <div class="box">
+              <h3>Pay the way you like</h3>
+              <p>M-Pesa, Airtel Money, Mixx by Yas, HaloPesa, or cash on delivery.</p>
+            </div>
+            <div class="box">
+              <h3>Cooked fresh to order</h3>
+              <p>Our kitchen starts your meal when you confirm. Track every step from your phone.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section id="book">
+        <h2 data-t="bookh">Reservations &amp; catering</h2>
+        <p class="sub">
+          Planning a large event? Send a request and we will reply with a quotation.
+        </p>
+        <div class="split">
+          <div class="box">
+            <h3>Reserve a table</h3>
+            <form id="rf">
+              <label>
+                Name
+                <input name="n" required autocomplete="name">
+              </label>
+              <label>
+                Phone
+                <input
+                  name="p"
+                  type="tel"
+                  required
+                  placeholder="0712 345 678"
+                  autocomplete="tel"
+                >
+              </label>
+              <div class="row">
+                <label class="form-field">
+                  Date
+                  <input name="d" type="date" required>
+                </label>
+                <label class="form-field">
+                  Time
+                  <input name="t" type="time" value="19:00" required>
+                </label>
+              </div>
+              <label>
+                Guests
+                <input name="g" type="number" min="1" max="20" value="2" required>
+              </label>
+              <label>
+                Special request
+                <textarea name="s"></textarea>
+              </label>
+              <button class="btn" type="submit">Send via WhatsApp</button>
+            </form>
+          </div>
+
+          <div class="box">
+            <h3>Request catering or an event quote</h3>
+            <form id="cf">
+              <label>
+                Name
+                <input name="n" required autocomplete="name">
+              </label>
+              <label>
+                Phone
+                <input name="p" type="tel" required placeholder="0755 123 456" autocomplete="tel">
+              </label>
+              <label>
+                Event type
+                <select name="e">
+                  <option>Wedding</option>
+                  <option>Birthday party</option>
+                  <option>Corporate meeting</option>
+                  <option>Graduation</option>
+                  <option>Family gathering</option>
+                  <option>Religious event</option>
+                  <option>Private party</option>
+                </select>
+              </label>
+              <div class="row">
+                <label class="form-field">
+                  Date
+                  <input name="d" type="date" required>
+                </label>
+                <label class="form-field">
+                  Guests
+                  <input name="g" type="number" min="10" value="50" required>
+                </label>
+              </div>
+              <label>
+                Location
+                <input name="l" required>
+              </label>
+              <label>
+                Budget range (TZS)
+                <input name="b" placeholder="e.g. 1,000,000 – 2,000,000">
+              </label>
+              <button class="btn" type="submit">Request quote on WhatsApp</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <div class="band" id="track">
+        <section class="in">
+          <h2 data-t="trackh">Track your order</h2>
+          <p class="sub">Enter your order number, for example RST-10482.</p>
+          <form id="tf" class="tracking-form">
+            <input id="tn" placeholder="RST-10482" required aria-label="Order number">
+            <button class="btn" type="submit">Track order</button>
+          </form>
+          <div id="tr" class="tracking-result"></div>
+        </section>
+      </div>
+
+      <section>
+        <h2>What our customers say</h2>
+        <p class="sub">&nbsp;</p>
+        <div class="three">
+          <div class="box">
+            <p>“The pilau reached Mikocheni still hot, and the rider called before arriving.”</p>
+            <h3 class="testimonial-author">Neema, Mikocheni ★★★★★</h3>
+          </div>
+          <div class="box">
+            <p>“Ordered lunch for our office of 20 through catering. Smooth and on time.”</p>
+            <h3 class="testimonial-author">Joseph, Kinondoni ★★★★★</h3>
+          </div>
+          <div class="box">
+            <p>“Mishkaki and passion juice, paid by Mixx in seconds.”</p>
+            <h3 class="testimonial-author">Asha, Masaki ★★★★☆</h3>
+          </div>
+        </div>
+      </section>
+
+      <div class="band" id="visit">
+        <section class="in">
+          <h2 data-t="visith">Visit us</h2>
+          <p class="sub">Sample details. The restaurant can change these in the admin panel.</p>
+          <div class="split">
+            <div class="box">
+              <h3>Opening hours</h3>
+              <table id="hrs"></table>
+            </div>
+            <div class="box">
+              <h3>Find us</h3>
+              <p id="addr"></p>
+              <p><a id="tel"></a></p>
+              <p>
+                <a class="btn o" id="dir" target="_blank" rel="noopener">Get directions</a>
+              </p>
+              <h3 class="delivery-title">Delivery zones</h3>
+              <table id="zt"></table>
+            </div>
+          </div>
+
+          <h3 class="help-title">Need help?</h3>
+          <div class="three">
+            <div class="box">
+              <h3>How do I order?</h3>
+              <p>Add food to your cart, choose delivery or pickup, pay, then track it here.</p>
+            </div>
+            <div class="box">
+              <h3>Can I cancel?</h3>
+              <p>Yes, before the kitchen accepts your order. Call or WhatsApp us.</p>
+            </div>
+            <div class="box">
+              <h3>Do you deliver to me?</h3>
+              <p>Pick your area at checkout to see the fee and estimated time.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <div class="fg">
+        <div>
+          <a class="logo footer-logo" href="#top">MSOSI CHAP</a>
+          <p class="footer-description">
+            Fresh Swahili and grilled food, delivered across Dar es Salaam.
+          </p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <a href="#menu">Menu</a>
+          <a href="#book">Reservations</a>
+          <a href="#book">Catering</a>
+          <a href="#track">Track order</a>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <a id="ft"></a>
+          <a id="fw" target="_blank" rel="noopener">WhatsApp</a>
+          <a href="#visit">Opening hours</a>
+        </div>
+        <div>
+          <h4>Staff</h4>
+          <a href="#" id="adm">Admin panel</a>
+          <a href="#" id="kds">Kitchen display</a>
+        </div>
+      </div>
+      <p class="copyright">
+        © 2026 Msosi Chap. Privacy Policy · Terms &amp; Conditions
+      </p>
+    </footer>
+
+    <nav class="bnav" aria-label="Main">
+      <a href="#top"><span>🏠</span>Home</a>
+      <a href="#menu"><span>🍽️</span>Menu</a>
+      <button class="mid" id="cartB2" type="button" aria-label="Cart">
+        🛒<small id="cc2">0</small>
+      </button>
+      <a href="#track"><span>📦</span>Track</a>
+      <a href="#visit"><span>📍</span>Visit</a>
+    </nav>
+    <a class="btn wa fab" id="waFab" target="_blank" rel="noopener">WhatsApp</a>
+    <dialog id="d"></dialog>
+
+    <script src="script.js"></script>
+    <script src="payments.js"></script>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "msosi-chap",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Msosi Chap website and local ordering backend",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
