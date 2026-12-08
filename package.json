@@ -4,6 +4,11 @@
   "private": true,
   "description": "Msosi Chap website and local ordering backend",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2"
   }
 }

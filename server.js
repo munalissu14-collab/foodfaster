@@ -3,47 +3,23 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const os = require('node:os');
-const { randomInt } = require('node:crypto');
+const {
+  createHash,
+  createHmac,
+  randomInt,
+  timingSafeEqual
+} = require('node:crypto');
+const database = require('./db/store');
 
 const host = '127.0.0.1';
 const port = Number(process.env.PORT || 3000);
-const dataFile = process.env.PK_DATA_FILE || (
-  process.env.VERCEL
-    ? path.join(os.tmpdir(), 'msosi-chap-store.json')
-    : path.join(__dirname, 'data', 'store.json')
-);
-const dataDir = path.dirname(dataFile);
 
-fs.mkdirSync(dataDir, { recursive: true });
-
-function readStore() {
-  try {
-    return JSON.parse(fs.readFileSync(dataFile, 'utf8'));
-  } catch (error) {
-    if (error.code !== 'ENOENT') {
-      throw error;
-    }
-
-    const initial = { orders: [], reservations: [], cateringRequests: [] };
-    fs.writeFileSync(dataFile, JSON.stringify(initial, null, 2));
-    return initial;
-  }
-}
-
-const store = readStore();
-
-function persistStore() {
-  const temporaryFile = `${dataFile}.tmp`;
-  fs.writeFileSync(temporaryFile, JSON.stringify(store, null, 2));
-  fs.renameSync(temporaryFile, dataFile);
-}
-
-function sendJson(response, statusCode, payload) {
+function sendJson(response, statusCode, payload, headers = {}) {
   response.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
-    'X-Content-Type-Options': 'nosniff'
+    'X-Content-Type-Options': 'nosniff',
+    ...headers
   });
   response.end(JSON.stringify(payload));
 }
@@ -80,11 +56,72 @@ function requiredText(value, field, maxLength = 500) {
 }
 
 function createOrderNumber() {
-  let number;
-  do {
-    number = `RST-${randomInt(10000, 100000)}`;
-  } while (store.orders.some(order => order.orderNumber === number));
-  return number;
+  return `RST-${randomInt(10000, 100000)}`;
+}
+
+function isStaffAuthConfigured() {
+  return Boolean(
+    process.env.PK_STAFF_PASSWORD &&
+    process.env.PK_SESSION_SECRET &&
+    Buffer.byteLength(process.env.PK_SESSION_SECRET) >= 32
+  );
+}
+
+function passwordMatches(candidate, expected) {
+  const candidateDigest = createHash('sha256').update(candidate).digest();
+  const expectedDigest = createHash('sha256').update(expected).digest();
+  return timingSafeEqual(candidateDigest, expectedDigest);
+}
+
+function createStaffSession(expiresAt) {
+  const signature = createHmac('sha256', process.env.PK_SESSION_SECRET)
+    .update(expiresAt)
+    .digest('hex');
+  return `${expiresAt}.${signature}`;
+}
+
+function isStaffAuthenticated(request) {
+  if (!isStaffAuthConfigured()) {
+    return false;
+  }
+
+  const cookie = (request.headers.cookie || '')
+    .split(';')
+    .map(part => part.trim())
+    .find(part => part.startsWith('pk_staff_session='));
+  if (!cookie) {
+    return false;
+  }
+
+  const [expiresAt, signature] = cookie.slice('pk_staff_session='.length).split('.');
+  if (!/^\d+$/.test(expiresAt || '') || !/^[a-f0-9]{64}$/.test(signature || '')) {
+    return false;
+  }
+  if (Number(expiresAt) <= Date.now()) {
+    return false;
+  }
+
+  const expected = createHmac('sha256', process.env.PK_SESSION_SECRET)
+    .update(expiresAt)
+    .digest('hex');
+  return timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
+}
+
+async function createOrder(order) {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      return await database.createOrder({
+        ...order,
+        orderNumber: createOrderNumber()
+      });
+    } catch (error) {
+      if (error.code !== '23505' || attempt === 4) {
+        throw error;
+      }
+    }
+  }
+
+  throw new Error('Could not generate a unique order number.');
 }
 
 function getPaymentInstructions() {
@@ -112,6 +149,7 @@ function getPaymentInstructions() {
 
 async function handleApi(request, response, pathname) {
   if (request.method === 'GET' && pathname === '/api/health') {
+    await database.checkConnection();
     return sendJson(response, 200, { status: 'ok' });
   }
 
@@ -119,8 +157,39 @@ async function handleApi(request, response, pathname) {
     return sendJson(response, 200, getPaymentInstructions());
   }
 
+  if (request.method === 'POST' && pathname === '/api/staff/login') {
+    if (!isStaffAuthConfigured()) {
+      return sendJson(response, 503, {
+        error: 'Staff login is not configured. Set PK_STAFF_PASSWORD and a 32-character PK_SESSION_SECRET.'
+      });
+    }
+
+    const body = await readJson(request);
+    const password = requiredText(body.password, 'Password', 256);
+    if (!passwordMatches(password, process.env.PK_STAFF_PASSWORD)) {
+      return sendJson(response, 401, { error: 'Invalid staff password.' });
+    }
+
+    const expiresAt = String(Date.now() + 8 * 60 * 60 * 1000);
+    const secure = process.env.VERCEL ? '; Secure' : '';
+    const cookie = `pk_staff_session=${createStaffSession(expiresAt)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800${secure}`;
+    return sendJson(response, 200, { authenticated: true }, { 'Set-Cookie': cookie });
+  }
+
+  if (request.method === 'POST' && pathname === '/api/staff/logout') {
+    return sendJson(
+      response,
+      200,
+      { authenticated: false },
+      { 'Set-Cookie': 'pk_staff_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0' }
+    );
+  }
+
   if (request.method === 'GET' && pathname === '/api/orders') {
-    return sendJson(response, 200, store.orders.slice(-50).reverse());
+    if (!isStaffAuthenticated(request)) {
+      return sendJson(response, 401, { error: 'Staff sign-in required.' });
+    }
+    return sendJson(response, 200, await database.listOrders(50));
   }
 
   if (request.method === 'POST' && pathname === '/api/orders') {
@@ -149,8 +218,7 @@ async function handleApi(request, response, pathname) {
       throw Object.assign(new Error('Order total must be greater than zero.'), { statusCode: 400 });
     }
 
-    const order = {
-      orderNumber: createOrderNumber(),
+    const order = await createOrder({
       createdAt: new Date().toISOString(),
       status: 'Order received',
       paymentStatus: payment === 'Cash on delivery' ? 'Due on delivery' : 'Awaiting manual confirmation',
@@ -162,16 +230,14 @@ async function handleApi(request, response, pathname) {
       total,
       items: items.map(item => item.trim().slice(0, 200)),
       note: typeof body.note === 'string' ? body.note.trim().slice(0, 500) : ''
-    };
-    store.orders.push(order);
-    persistStore();
+    });
     return sendJson(response, 201, order);
   }
 
   const orderMatch = pathname.match(/^\/api\/orders\/([^/]+)$/);
   if (request.method === 'GET' && orderMatch) {
     const orderNumber = decodeURIComponent(orderMatch[1]).toUpperCase();
-    const order = store.orders.find(item => item.orderNumber === orderNumber);
+    const order = await database.findOrderForTracking(orderNumber);
     if (!order) {
       return sendJson(response, 404, { error: 'Order not found.' });
     }
@@ -193,8 +259,7 @@ async function handleApi(request, response, pathname) {
     if (!Number.isInteger(reservation.guests) || reservation.guests < 1 || reservation.guests > 20) {
       throw Object.assign(new Error('Guest count must be between 1 and 20.'), { statusCode: 400 });
     }
-    store.reservations.push(reservation);
-    persistStore();
+    await database.createReservation(reservation);
     return sendJson(response, 201, { id: reservation.id, message: 'Reservation request saved.' });
   }
 
@@ -214,8 +279,7 @@ async function handleApi(request, response, pathname) {
     if (!Number.isInteger(cateringRequest.guests) || cateringRequest.guests < 10 || cateringRequest.guests > 10000) {
       throw Object.assign(new Error('Guest count must be between 10 and 10,000.'), { statusCode: 400 });
     }
-    store.cateringRequests.push(cateringRequest);
-    persistStore();
+    await database.createCateringRequest(cateringRequest);
     return sendJson(response, 201, { id: cateringRequest.id, message: 'Catering request saved.' });
   }
 
