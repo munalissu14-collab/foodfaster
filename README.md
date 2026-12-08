@@ -32,3 +32,11 @@ If you use one receiving number for every wallet, you can instead set `PK_MOBILE
 - `POST /api/catering` — save a catering request
 
 The checkout records orders and offers WhatsApp confirmation. Orders paid by bank transfer or mobile money remain `Awaiting manual confirmation`; no payment provider or automated payment verification is configured. The server currently binds to localhost and is intended for local use, not direct public deployment.
+
+## Deploy to Vercel
+
+The root `vercel.json` routes `/api/*` requests to a Node.js function and lets Vercel serve the site's static files. Import this repository into Vercel or run `vercel` from the project directory; no build command or additional package is required.
+
+Add the payment environment variables listed above in the Vercel project's Settings → Environment Variables. Never commit payment account details.
+
+**Production limitations:** orders, reservations, and catering requests are stored in a local JSON file. On Vercel that file is placed under the function's temporary directory, which is not durable or shared between function instances. Do not use this deployment for real customer transactions until the store uses a persistent database. Also, the kitchen order-list endpoint and order lookup currently have no server-side staff authentication; the client-side PIN does not protect API data. Secure these endpoints before using the deployment with real customer information.

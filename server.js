@@ -3,11 +3,16 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
 const { randomInt } = require('node:crypto');
 
 const host = '127.0.0.1';
 const port = Number(process.env.PORT || 3000);
-const dataFile = process.env.PK_DATA_FILE || path.join(__dirname, 'data', 'store.json');
+const dataFile = process.env.PK_DATA_FILE || (
+  process.env.VERCEL
+    ? path.join(os.tmpdir(), 'msosi-chap-store.json')
+    : path.join(__dirname, 'data', 'store.json')
+);
 const dataDir = path.dirname(dataFile);
 
 fs.mkdirSync(dataDir, { recursive: true });
@@ -225,18 +230,20 @@ const staticFiles = new Map([
   ['/payments.js', ['payments.js', 'text/javascript; charset=utf-8']]
 ]);
 
-const server = http.createServer(async (request, response) => {
+async function handler(request, response) {
   try {
     const url = new URL(request.url, `http://${request.headers.host || host}`);
-    if (url.pathname.startsWith('/api/')) {
-      return await handleApi(request, response, url.pathname);
+    const rewrittenRoute = url.searchParams.get('route');
+    const pathname = rewrittenRoute === null ? url.pathname : `/api/${rewrittenRoute}`;
+    if (pathname.startsWith('/api/')) {
+      return await handleApi(request, response, pathname);
     }
 
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return sendJson(response, 405, { error: 'Method not allowed.' });
     }
 
-    const asset = staticFiles.get(decodeURIComponent(url.pathname));
+    const asset = staticFiles.get(decodeURIComponent(pathname));
     if (!asset) {
       return sendJson(response, 404, { error: 'Page not found.' });
     }
@@ -260,8 +267,13 @@ const server = http.createServer(async (request, response) => {
       console.error(error);
     }
   }
-});
+}
 
-server.listen(port, host, () => {
-  console.log(`Msosi Chap is running at http://${host}:${port}`);
-});
+module.exports = handler;
+
+if (require.main === module) {
+  const server = http.createServer(handler);
+  server.listen(port, host, () => {
+    console.log(`Msosi Chap is running at http://${host}:${port}`);
+  });
+}
