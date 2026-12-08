@@ -35,7 +35,7 @@ The checkout records orders and offers WhatsApp confirmation. Orders paid by ban
 
 ## Deploy to Vercel
 
-The root `vercel.json` routes `/api/*` requests to a Node.js function and lets Vercel serve the site's static files. Import this repository into Vercel or run `vercel` from the project directory; no build command or additional package is required.
+The `api/[...route].js` Node.js function handles `/api/*` requests, while Vercel serves the site's static files. Import this repository into Vercel or run `vercel` from the project directory; no build command or additional package is required.
 
 Add the payment environment variables listed above in the Vercel project's Settings → Environment Variables. Never commit payment account details.
 

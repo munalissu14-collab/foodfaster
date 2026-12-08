@@ -233,8 +233,7 @@ const staticFiles = new Map([
 async function handler(request, response) {
   try {
     const url = new URL(request.url, `http://${request.headers.host || host}`);
-    const rewrittenRoute = url.searchParams.get('route');
-    const pathname = rewrittenRoute === null ? url.pathname : `/api/${rewrittenRoute}`;
+    const pathname = url.pathname;
     if (pathname.startsWith('/api/')) {
       return await handleApi(request, response, pathname);
     }
